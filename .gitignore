@@ -8,3 +8,4 @@
 *.log
 .vscode/*
 disk/*
+compile_commands.json

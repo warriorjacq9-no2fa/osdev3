@@ -78,9 +78,10 @@ void kshell_proc(char* str) {
     char* save;
     char* cmd = strtok_r(s, " ", &save);
     if(cmd == NULL) return;
+    char* fp;
     switch(kshell_hash(cmd)) {
         case KC_READ:
-            char* fp = strtok_r(NULL, " ", &save);
+            fp = strtok_r(NULL, " ", &save);
             if(fp == NULL) {
                 kprintf(LOG_WARN, "kernel", "Usage: read <filepath>\r\n");
                 break;
