@@ -5,6 +5,7 @@
 #include <stddef.h>
 
 /**
+ * @file dllist.h
  * Library for creating doubly-linked lists, which can expand
  * dynamically.
  */

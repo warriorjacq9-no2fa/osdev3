@@ -4,6 +4,7 @@
 #include <stddef.h>
 
 /**
+ * @file kmalloc.h
  * Kernel memory allocation
  */
 

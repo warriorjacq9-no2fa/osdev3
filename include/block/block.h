@@ -4,6 +4,11 @@
 #include <drivers/drivers.h>
 #include <stddef.h>
 
+/**
+ * @file block.h
+ * Block (storage) device abstraction layer
+ */
+
 typedef struct block_ops blkops_t;
 typedef struct block_device blkdev_t;
 

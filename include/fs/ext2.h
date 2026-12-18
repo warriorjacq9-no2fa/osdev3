@@ -6,6 +6,7 @@
 #include <fs/vfs.h>
 
 /**
+ * @file ext2.h
  * EXT2 filesystem driver
  */
 

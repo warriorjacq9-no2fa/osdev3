@@ -2,6 +2,7 @@
 #define KLOG_H
 
 /**
+ * @file klog.h
  * Kernel logging framework
  */
 

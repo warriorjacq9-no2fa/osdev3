@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 /**
+ * @file vfs.h
  * Virtual File System abstraction layer
  */
 

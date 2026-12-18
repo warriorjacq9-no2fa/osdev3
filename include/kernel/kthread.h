@@ -5,6 +5,7 @@
 #include <stddef.h>
 
 /**
+ * @file kthread.h
  * Kernel thread framework for kernel-mode and usermode threads
  */
 

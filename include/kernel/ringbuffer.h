@@ -5,9 +5,8 @@
 #include <stddef.h>
 
 /**
- * Ringbuffer library
- *
- * A ringbuffer is a type of FIFO
+ * @file ringbuffer.h
+ * Ringbuffer FIFO library.
  */
 
 typedef struct ringbuffer {

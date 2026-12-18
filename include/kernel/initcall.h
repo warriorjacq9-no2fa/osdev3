@@ -2,6 +2,7 @@
 #define INITCALL_H
 
 /**
+ * @file initcall.h
  * Init-call macros. Use these to flag a function to be called on boot.
  * Example usage:
  * ```c
@@ -11,7 +12,7 @@
  * The macros are numbered by call order, with `__initcall_low` being the
  * first and` __initcall_3` the last.
  * Call order between two functions with the same macro is undefined.
- * `__initcall_low` functions are called before paging is setup.
+ * Additionally, `__initcall_low` functions are called before paging is setup.
  * This means `__initcall_low` functions cannot use kmalloc()
  */
 

@@ -6,6 +6,7 @@
 #include <stddef.h>
 
 /**
+ * @file kevent.h
  * Kernel event framework
  * Processes user input
  */
