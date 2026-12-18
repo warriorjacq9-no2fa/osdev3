@@ -5,7 +5,7 @@
 #include <stdarg.h>
 
 char prefix[32];
-char* klog_prefix(char level, const char* namespace) {
+char* klog_prefix(enum klog_level level, const char* namespace) {
     char *p = prefix;
 
     *p++ = '[';
@@ -48,13 +48,13 @@ char* klog_prefix(char level, const char* namespace) {
     return prefix;
 }
 
-void klog(char level, const char* namespace, const char* s) {
+void klog(enum klog_level level, const char* namespace, const char* s) {
     puts(klog_prefix(level, namespace));
     puts(s);
     setcolor(FG_GRAY, BG_BLACK);
 }
 
-void kprintf(char level, const char* namespace, const char* fmt, ...) {
+void kprintf(enum klog_level level, const char* namespace, const char* fmt, ...) {
     puts(klog_prefix(level, namespace));
     va_list args;
     va_start(args, fmt);

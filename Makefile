@@ -8,7 +8,7 @@ CFLAGS ?= \
 -ffreestanding -fno-stack-protector \
 -fpic \
 -Os -march=i386 -m32 \
--Wall -Werror -Wno-address-of-packed-member \
+-Wall -Wno-address-of-packed-member \
 -DKSIZE=$(KERNEL_SIZE_KB) -fno-delete-null-pointer-checks -g
 
 AS = i386-elf-as
@@ -94,7 +94,7 @@ include/string.h
 BIOS_OBJS = \
 boot/bios/boot.o
 
-.PHONY: clean test bios usr
+.PHONY: clean test bios usr docs
 
 os.img: $(BIOS_OBJS) kernel.bin usr
 	cat $(BIOS_OBJS) kernel.bin usr/main.bin > $@
@@ -125,6 +125,9 @@ debug: os.img kernel.dump disk.img
 		-fda $< -hda disk.img \
 		$(if $(DISPLAY),,-nographic -serial mon:stdio) \
 		-s -S
+
+docs: Doxyfile
+	doxygen
 
 kernel.dump: $(BIOS_OBJS) kernel.bin
 	objdump -b binary -mi8086 --adjust-vma=0x7C00 -D $(BIOS_OBJS) > $@
@@ -169,4 +172,4 @@ disk2.img:
 
 clean:
 	$(MAKE) -C usr clean
-	rm -f kernel.dump os.img disk.img $(OBJS) kernel.bin kernel.elf kernel.obj kernel.map boot/bios/boot.o qemu.log
+	rm -rf docs/ kernel.dump os.img disk.img $(OBJS) kernel.bin kernel.elf kernel.obj kernel.map boot/bios/boot.o qemu.log

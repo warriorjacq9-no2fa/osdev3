@@ -1,6 +1,20 @@
 #ifndef INITCALL_H
 #define INITCALL_H
 
+/**
+ * Init-call macros. Use these to flag a function to be called on boot.
+ * Example usage:
+ * ```c
+ * void _example_init();
+ * static initcall_t example_init __initcall_0 = _example_init;
+ * ```
+ * The macros are numbered by call order, with `__initcall_low` being the
+ * first and` __initcall_3` the last.
+ * Call order between two functions with the same macro is undefined.
+ * `__initcall_low` functions are called before paging is setup.
+ * This means `__initcall_low` functions cannot use kmalloc()
+ */
+
 typedef void (*initcall_t)(void);
 
 #define __initcall_low __attribute((used, section(".initcall.low")))

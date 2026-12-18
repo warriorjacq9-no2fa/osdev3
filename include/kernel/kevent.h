@@ -5,6 +5,13 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+/**
+ * Kernel event framework
+ * Processes user input
+ */
+
+// TODO: make output an event
+
 typedef enum kevent_key {
     KEY_RESERVED,
     KEY_ESC,
@@ -148,7 +155,7 @@ typedef struct {
 
     union {
         struct {
-            uint16_t keycode;
+            kevent_key_t keycode;
             bool pressed;
         } key;
 
@@ -176,8 +183,25 @@ typedef struct kevent_consumer {
     kevent_itype_t type;
 } kevent_consumer_t;
 
+/**
+ * Register an input consumer.
+ * @param consumer kevent consumer structure representing the input consumer to register
+ * @return 1 on failure, 0 on success
+ */
 int kevent_register(kevent_consumer_t consumer);
+
+/**
+ * Thread function to process pending events
+ * @param arg Unused
+ * @return Nothing, runs forever
+ */
 void* kevent_proc(void* arg);
+
+/**
+ * Send an input event
+ * @param evt Event structure to send
+ * @return 1 on failure, 0 on success
+ */
 int kinput(kevent_input_t *evt);
 
 #endif

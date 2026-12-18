@@ -69,10 +69,5 @@ size_t dllist_len(dllist_t* list) {
         len++;
         cur = cur->next;
     }
-    cur = list->prev;
-    while(cur) {
-        len++;
-        cur = cur->prev;
-    }
     return len;
 }

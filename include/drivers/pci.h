@@ -8,17 +8,17 @@
 #define PCI_CONFIG_ADDR 0xCF8
 #define PCI_CONFIG_DATA 0xCFC
 
-struct pci_config_address {
+typedef struct pci_config_address {
     unsigned int    off : 8;
     unsigned int    func: 3;
     unsigned int    dev : 5;
     unsigned int    bus : 8;
     unsigned int    res : 7;
     unsigned int    en  : 1; 
-} __attribute__((packed));
+} __attribute__((packed)) _pci_cfg_address;
 
 typedef union {
-    struct pci_config_address cfg;
+    _pci_cfg_address cfg;
     uint32_t val;
 } __attribute__((packed)) pci_cfg_addr_t;
 
