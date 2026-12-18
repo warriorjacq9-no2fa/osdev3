@@ -6,7 +6,7 @@
 
 /**
  * @file kthread.h
- * Kernel thread framework for kernel-mode and usermode threads
+ * @brief Kernel thread framework for kernel-mode and usermode threads
  */
 
 #define THREAD_STACK_SIZE (16 * 1024) // 16 KiB stacks
@@ -15,21 +15,28 @@
 
 typedef void*(*kthread_t)(void*);
 
+/**
+ * Represents a thread's state
+ */
 enum ktask_state {
     TS_UNUSED,
     TS_RUNNING,
     TS_DONE
 };
 
+/**
+ * Represents all of the info associated with a thread
+ */
 typedef struct kt_context {
-    kthread_t thread;
-    volatile unsigned char state;
-    void* arg;
-    void* res;
+    kthread_t thread; ///< The function called in this thread
+    volatile unsigned char state; ///< The thread's state, see enum ktast_state
+    void* arg; ///< The argument passed to this thread
+    void* res; ///< The result of this thread, only valid if state is TS_DONE
 
-    void* stack_base;
-    void* kstack_base;
-    uintptr_t sp, ksp;
+    void* stack_base; ///< The bottom of this thread's stack
+    void* kstack_base; ///< The bottom of this threads's kernel stack, which is used for things like syscalls
+    uintptr_t sp; ///< This thread's current stack pointer inside of the stack at stack_base
+    uintptr_t ksp; ///< This thread's current kernel stack pointer inside of the stack at kstack_base
 } kt_context_t;
 
 /**
@@ -48,8 +55,10 @@ void kthread_ret(void* res);
 int kthread_create(size_t *fd, kthread_t thread, void* arg, char priv);
 
 /**
- * Schedule and switch to the next thread
+ * Schedule and switch to the next thread.
  * Called by arch/x86/kthread.S
+ * @param curr_sp Double pointer to the current stack pointer
+ * @param next_sp Double pointer to the next stack pointer
  */
 void kthread_schedule(uintptr_t **curr_sp, uintptr_t **next_sp);
 

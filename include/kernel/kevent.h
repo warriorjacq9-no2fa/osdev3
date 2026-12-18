@@ -7,12 +7,19 @@
 
 /**
  * @file kevent.h
- * Kernel event framework
- * Processes user input
+ * @brief Kernel event framework
+ *
+ * Processes user input using a consumer-driven architecture.
+ * Functions which want to process input register an input consumer
+ * for the input type they want to process, and the consumer
+ * is called whenever an input of that type is recieved.
  */
 
 // TODO: make output an event
 
+/**
+ * The kernel keycode set
+ */
 typedef enum kevent_key {
     KEY_RESERVED,
     KEY_ESC,
@@ -143,7 +150,10 @@ typedef enum kevent_key {
     KEY_COMPOSE,
 } kevent_key_t;
 
-typedef enum {
+/**
+ * The types of input available
+ */
+typedef enum kevent_input_type {
     KEVENT_KEY,
     KEVENT_CHAR,
     KEVENT_REL,
@@ -151,37 +161,47 @@ typedef enum {
     KEVENT_DEVICE
 } kevent_itype_t;
 
-typedef struct {
-    kevent_itype_t type;
+/**
+ * The core kevent structure.
+ * Represents an input event
+ */
+typedef struct kevent_input {
+    kevent_itype_t type; ///< The type of event
 
     union {
         struct {
-            kevent_key_t keycode;
-            bool pressed;
-        } key;
+            kevent_key_t keycode; ///< The keycode received
+            bool pressed; ///< True for a keydown event, false for a keyup event
+        } key; ///< Data associated with a KEVENT_KEY event
 
         struct {
-            char character;
-        } ch;
+            char character; ///< The character received
+        } ch; ///< Data associated with a KEVENT_CHAR event
 
         struct {
-            int dx;
-            int dy;
-        } rel;
+            int dx; ///< The relative horizontal movement received
+            int dy; ///< The relative vertical movement received
+        } rel; ///< Data associated with a KEVENT_REL event
 
         struct {
-            int x;
-            int y;
-        } abs;
+            int x; ///< The absolute horizontal movement received
+            int y; ///< THe absolute vertical movement received
+        } abs; ///< Data associated with a KEVENT_ABS event
     };
 
 } kevent_input_t;
 
+/**
+ * The kevent consumer callback function type
+ */
 typedef void (*kevent_callback_t)(kevent_input_t*);
 
+/**
+ * The kevent consumer structure
+*/
 typedef struct kevent_consumer {
-    kevent_callback_t callback;
-    kevent_itype_t type;
+    kevent_callback_t callback; ///< Callback function for this consumer
+    kevent_itype_t type; ///< Input type the function expects
 } kevent_consumer_t;
 
 /**

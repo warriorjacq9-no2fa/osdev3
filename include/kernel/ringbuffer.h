@@ -6,15 +6,18 @@
 
 /**
  * @file ringbuffer.h
- * Ringbuffer FIFO library.
+ * @brief Ringbuffer FIFO library.
  */
 
+/**
+ * Represents a ringbuffer
+ */
 typedef struct ringbuffer {
-    uint8_t *data;
-    size_t head;
-    size_t tail;
-    size_t size;
-    size_t elem_size;
+    uint8_t *data; ///< Pointer to the data buffer associated with this ringbuffer
+    size_t head; ///< Index after the most recent data
+    size_t tail; ///< Index of the least recent data
+    size_t size; ///< Total number of elements
+    size_t elem_size; ///< Size of each element in bytes
 } ringbuffer_t;
 
 /**

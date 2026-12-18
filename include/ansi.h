@@ -1,6 +1,11 @@
 #ifndef ANSI_H
 #define ANSI_H
 
+/**
+ * @file ansi.h
+ * @brief ANSI escape code macros
+ */
+
 // CS0
 
 #define ANSI_BEL    "\a"

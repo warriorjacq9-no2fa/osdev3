@@ -7,7 +7,7 @@
 
 /**
  * @file vfs.h
- * Virtual File System abstraction layer
+ * @brief Virtual File System abstraction layer
  */
 
 #define EFAIL       1
@@ -58,7 +58,9 @@ typedef struct vnode vnode_t;
 typedef struct stat stat_t;
 typedef struct vnode_ops vops_t;
 
-/// Collection of driver-implemented functions
+/**
+ * Collection of driver-implemented functions
+ */
 struct vnode_ops {
     /**
      * Open a file
@@ -111,6 +113,9 @@ struct vnode_ops {
     int (*fstat)(vnode_t* node, stat_t* buf);
 };
 
+/**
+ * Represents a file
+ */
 struct vnode {
     vops_t *ops; ///< Methods associated with this vnode
     int flags; ///< Flags that were passed to open
@@ -118,6 +123,9 @@ struct vnode {
     void* private; ///< Private data, filesystem-specific
 };
 
+/**
+ * Represents the info returned by a vnode_ops::stat or vnode_ops::fstat call
+ */
 struct stat {
     size_t st_ino; ///< Inode of file
     int st_mode; ///< Mode (permissions) of file

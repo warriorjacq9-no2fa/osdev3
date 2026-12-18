@@ -6,17 +6,38 @@
 
 /**
  * @file block.h
- * Block (storage) device abstraction layer
+ * @brief Block (storage) device abstraction layer
  */
 
 typedef struct block_ops blkops_t;
 typedef struct block_device blkdev_t;
 
+/**
+ * Functions associated with a block device
+ */
 struct block_ops {
+    /**
+     * Read blocks from a block device
+     * @param dev Device to read from
+     * @param buf Buffer to write data to
+     * @param lba Logical Block Address (block number) to read from
+     * @param count Number of blocks to read
+     */
     int (*read)(blkdev_t* dev, void* buf, size_t lba, size_t count);
+
+    /**
+     * Write blocks to a block device
+     * @param dev Device to write to
+     * @param buf Buffer of data to write
+     * @param lba Logical Block Address to write to
+     * @param count Number of blocks to write
+     */
     int (*write)(blkdev_t* dev, const void* buf, size_t lba, size_t count);
 };
 
+/**
+ * Represents a block device
+ */
 struct block_device {
     blkops_t* ops; ///< Methods associated with this block device
     driver_t* driver; ///< Driver associated with this block device

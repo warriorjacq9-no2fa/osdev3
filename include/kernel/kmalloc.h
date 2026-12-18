@@ -5,7 +5,7 @@
 
 /**
  * @file kmalloc.h
- * Kernel memory allocation
+ * @brief Kernel memory allocation
  */
 
 #define MEM_PRESENT 0x01
@@ -13,7 +13,7 @@
 #define MEM_USER    0x04
 
 /**
- * Allocate a block of memory
+ * Allocate a block of memory.
  * Uses a boundary tag method
  * @param size Size in bytes
  * @param flags One or more of the above flags, OR'd together
@@ -29,7 +29,7 @@ void* kmalloc(size_t size, char flags);
 int __kmem_is_user(void* addr);
 
 /**
- * Free a block of memory
+ * Free a block of memory.
  * Coalesces/merges neighboring blocks of freed memory
  * @param addr Address to free
  */

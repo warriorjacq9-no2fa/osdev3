@@ -6,12 +6,12 @@
 
 /**
  * @file kcall.h
- * The kernel userspace interface.
+ * @brief The kernel userspace interface.
  *
  * The kcall ABI is as follows:
  * | Register | Value |
  * | --- | --- |
- * | EAX | kcall ID, one of the defines in this file |
+ * | EAX | kcall ID, one of the macros in this file |
  * | EBX | A1 (Parameter 1), specific to each kcall |
  * | ECX | A2 |
  * | EDX | A3 |
@@ -22,8 +22,8 @@
 #define KCALL_PRINT 2
 
 /**
- * Kcall userspace function
- * Call in userspace to make a system call
+ * The kcall userspace function.
+ * Call in userspace to make a system call.
  * List of kcalls:
  * | ID | Description | A1 | A2 | A3 | A4 |
  * | --- | --- | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ void kcall(
 );
 
 /**
- * Process a kcall
+ * Process a kcall.
  * Called by exception_handler()
  */
 void kcall_proc(

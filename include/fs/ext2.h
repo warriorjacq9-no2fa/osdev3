@@ -7,7 +7,7 @@
 
 /**
  * @file ext2.h
- * EXT2 filesystem driver
+ * @brief EXT2 filesystem driver
  */
 
 #define EXT2_SUPER_MAGIC 0xEF53
@@ -113,6 +113,9 @@
 #define DX_HASH_HALF_MD4    1
 #define DX_HASH_TEA         2
 
+/**
+ * Contains info about the filesystem
+ */
 typedef struct ext2_superblock {
     uint32_t    inodes_count; ///< Total number of used and free inodes
     uint32_t    blocks_count; ///< Total number of used, free, and reserved blocks
@@ -141,6 +144,10 @@ typedef struct ext2_superblock {
     uint16_t    def_resgid; ///< Default gid for reserved blocks
 } __attribute__((packed)) ext2_sb_t;
 
+/**
+ * Contains more info about the filesystem.
+ * Only exists if ext2_superblock::rev_level is > 0
+ */
 typedef struct ext2_superblock_ext {
     uint32_t    first_ino; ///< Index of the first useable inode for standard files
     uint16_t    inode_size; ///< Size in bytes of the inode structure
@@ -165,6 +172,10 @@ typedef struct ext2_superblock_ext {
     uint32_t    first_meta_bg; ///< Block group ID of the first meta block group
 } __attribute__((packed)) ext2_sb_ext_t;
 
+/**
+ * Describes a block group.
+ * A block group is a group of blocks and inodes and is where a driver looks up blocks and inodes
+ */
 typedef struct ext2_bg_descriptor {
     uint32_t    block_bitmap; ///< Block ID of the first block of the block bitmap
     uint32_t    inode_bitmap; ///< Block ID of the first block of the inode bitmap
@@ -209,6 +220,9 @@ typedef struct ext2_bg_descriptor {
 #define EIF_AFS     0x02000 ///< AFS dir
 #define EIF_JOURNAL 0x04000 ///< Journal data
 
+/**
+ * Represents an inode, which contains info about a file
+ */
 typedef struct ext2_inode {
     uint16_t    mode; ///< Format and access rights
     uint16_t    uid; ///< UID associated with the file
@@ -236,6 +250,9 @@ typedef struct ext2_inode {
     uint32_t    osd2[3];
 } __attribute__((packed)) ext2_inode_t;
 
+/**
+ * Type of directory
+ */
 enum ext2_dir_type {
     EDT_UNKNOWN,
     EDT_FILE,
@@ -247,6 +264,9 @@ enum ext2_dir_type {
     EDT_LINK
 };
 
+/**
+ * An entry in a directory table
+ */
 typedef struct ext2_dir_entry {
     uint32_t    inode; ///< Inode of directory
     uint16_t    rec_len; ///< Total size of entry

@@ -3,9 +3,12 @@
 
 /**
  * @file klog.h
- * Kernel logging framework
+ * @brief Kernel logging framework
  */
 
+/**
+ * Possible logging levels
+ */
 enum klog_level {
     LOG_INFO,
     LOG_WARN,

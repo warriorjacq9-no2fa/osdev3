@@ -3,12 +3,14 @@
 
 /**
  * @file initcall.h
- * Init-call macros. Use these to flag a function to be called on boot.
+ * @brief Init-call macros. Use these to flag a function to be called on boot.
+ *
  * Example usage:
  * ```c
  * void _example_init();
  * static initcall_t example_init __initcall_0 = _example_init;
  * ```
+ * Where _example_init is the function you want called on boot.
  * The macros are numbered by call order, with `__initcall_low` being the
  * first and` __initcall_3` the last.
  * Call order between two functions with the same macro is undefined.
@@ -16,6 +18,9 @@
  * This means `__initcall_low` functions cannot use kmalloc()
  */
 
+/**
+ * The initcall function type
+ */
 typedef void (*initcall_t)(void);
 
 #define __initcall_low __attribute((used, section(".initcall.low")))
