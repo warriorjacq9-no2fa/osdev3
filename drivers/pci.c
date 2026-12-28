@@ -7,21 +7,21 @@
 #include <stdio.h>
 #include <io.h>
 
-typedef struct pci_class_lookup {
+struct pci_class_lookup {
     uint8_t class_code;
     const char* name;
-} pci_clookup_t;
+};
 
 /* =========================
  * PCI subclass tables
  * ========================= */
 
-static const pci_clookup_t pci_class_0[] = {
+static const struct pci_class_lookup pci_class_0[] = {
     {0x00, "Unclassified device"},
     {0x01, "VGA compatible"}
 };
 
-static const pci_clookup_t pci_class_1[] = {
+static const struct pci_class_lookup pci_class_1[] = {
     {0x00, "SCSI controller"},
     {0x01, "IDE controller"},
     {0x02, "Floppy disk controller"},
@@ -34,7 +34,7 @@ static const pci_clookup_t pci_class_1[] = {
     {0x80, "Generic mass storage controller"}
 };
 
-static const pci_clookup_t pci_class_2[] = {
+static const struct pci_class_lookup pci_class_2[] = {
     {0x00, "Ethernet controller"},
     {0x01, "Token ring controller"},
     {0x02, "FDDI controller"},
@@ -47,14 +47,14 @@ static const pci_clookup_t pci_class_2[] = {
     {0x80, "Generic network controller"}
 };
 
-static const pci_clookup_t pci_class_3[] = {
+static const struct pci_class_lookup pci_class_3[] = {
     {0x00, "VGA compatible controller"},
     {0x01, "XGA controller"},
     {0x02, "3D controller"},
     {0x80, "Generic display controller"}
 };
 
-static const pci_clookup_t pci_class_4[] = {
+static const struct pci_class_lookup pci_class_4[] = {
     {0x00, "Video controller"},
     {0x01, "Audio controller"},
     {0x02, "Computer telephony device"},
@@ -62,13 +62,13 @@ static const pci_clookup_t pci_class_4[] = {
     {0x80, "Generic multimedia controller"}
 };
 
-static const pci_clookup_t pci_class_5[] = {
+static const struct pci_class_lookup pci_class_5[] = {
     {0x00, "RAM controller"},
     {0x01, "Flash controller"},
     {0x80, "Generic memory controller"}
 };
 
-static const pci_clookup_t pci_class_6[] = {
+static const struct pci_class_lookup pci_class_6[] = {
     {0x00, "Host bridge"},
     {0x01, "ISA bridge"},
     {0x02, "EISA bridge"},
@@ -83,7 +83,7 @@ static const pci_clookup_t pci_class_6[] = {
     {0x80, "Generic bridge"}
 };
 
-static const pci_clookup_t pci_class_7[] = {
+static const struct pci_class_lookup pci_class_7[] = {
     {0x00, "Serial controller"},
     {0x01, "Parallel controller"},
     {0x02, "Multiport serial controller"},
@@ -93,7 +93,7 @@ static const pci_clookup_t pci_class_7[] = {
     {0x80, "Generic communication controller"}
 };
 
-static const pci_clookup_t pci_class_8[] = {
+static const struct pci_class_lookup pci_class_8[] = {
     {0x00, "Programmable interrupt controller"},
     {0x01, "DMA controller"},
     {0x02, "System timer"},
@@ -104,7 +104,7 @@ static const pci_clookup_t pci_class_8[] = {
     {0x80, "Generic base system peripheral"}
 };
 
-static const pci_clookup_t pci_class_9[] = {
+static const struct pci_class_lookup pci_class_9[] = {
     {0x00, "Keyboard controller"},
     {0x01, "Digitizer pen"},
     {0x02, "Mouse controller"},
@@ -113,12 +113,12 @@ static const pci_clookup_t pci_class_9[] = {
     {0x80, "Generic input device controller"}
 };
 
-static const pci_clookup_t pci_class_10[] = {
+static const struct pci_class_lookup pci_class_10[] = {
     {0x00, "Docking station"},
     {0x80, "Generic docking station"}
 };
 
-static const pci_clookup_t pci_class_11[] = {
+static const struct pci_class_lookup pci_class_11[] = {
     {0x00, "Intel 386 processor"},
     {0x01, "Intel 486 processor"},
     {0x02, "Intel Pentium processor"},
@@ -130,7 +130,7 @@ static const pci_clookup_t pci_class_11[] = {
     {0x80, "Generic processor"}
 };
 
-static const pci_clookup_t pci_class_12[] = {
+static const struct pci_class_lookup pci_class_12[] = {
     {0x00, "FireWire controller"},
     {0x01, "ACCESS bus controller"},
     {0x02, "SSA controller"},
@@ -144,7 +144,7 @@ static const pci_clookup_t pci_class_12[] = {
     {0x80, "Generic serial bus controller"}
 };
 
-static const pci_clookup_t pci_class_13[] = {
+static const struct pci_class_lookup pci_class_13[] = {
     {0x00, "iRDA compatible controller"},
     {0x01, "Consumer IR controller"},
     {0x10, "RF controller"},
@@ -155,24 +155,24 @@ static const pci_clookup_t pci_class_13[] = {
     {0x80, "Generic wireless controller"}
 };
 
-static const pci_clookup_t pci_class_14[] = {
+static const struct pci_class_lookup pci_class_14[] = {
     {0x00, "I20 controller"}
 };
 
-static const pci_clookup_t pci_class_15[] = {
+static const struct pci_class_lookup pci_class_15[] = {
     {0x01, "Satellite TV controller"},
     {0x02, "Satellite audio controller"},
     {0x03, "Satellite voice controller"},
     {0x04, "Satellite data controller"}
 };
 
-static const pci_clookup_t pci_class_16[] = {
+static const struct pci_class_lookup pci_class_16[] = {
     {0x00, "Network/Computing encryption controller"},
     {0x10, "Entertainment encryption controller"},
     {0x80, "Generic encryption controller"}
 };
 
-static const pci_clookup_t pci_class_17[] = {
+static const struct pci_class_lookup pci_class_17[] = {
     {0x00, "DPIO module"},
     {0x01, "Performance counter"},
     {0x10, "Communication synchronizer"},
@@ -184,7 +184,7 @@ static const pci_clookup_t pci_class_17[] = {
  * Pointer table
  * ========================= */
 
-static const pci_clookup_t* pci_classes[] = {
+static const struct pci_class_lookup* pci_classes[] = {
     pci_class_0,
     pci_class_1,
     pci_class_2,
@@ -210,28 +210,28 @@ static const pci_clookup_t* pci_classes[] = {
  * ========================= */
 
 static const size_t pci_class_lengths[] = {
-    sizeof(pci_class_0)  / sizeof(pci_clookup_t),
-    sizeof(pci_class_1)  / sizeof(pci_clookup_t),
-    sizeof(pci_class_2)  / sizeof(pci_clookup_t),
-    sizeof(pci_class_3)  / sizeof(pci_clookup_t),
-    sizeof(pci_class_4)  / sizeof(pci_clookup_t),
-    sizeof(pci_class_5)  / sizeof(pci_clookup_t),
-    sizeof(pci_class_6)  / sizeof(pci_clookup_t),
-    sizeof(pci_class_7)  / sizeof(pci_clookup_t),
-    sizeof(pci_class_8)  / sizeof(pci_clookup_t),
-    sizeof(pci_class_9)  / sizeof(pci_clookup_t),
-    sizeof(pci_class_10) / sizeof(pci_clookup_t),
-    sizeof(pci_class_11) / sizeof(pci_clookup_t),
-    sizeof(pci_class_12) / sizeof(pci_clookup_t),
-    sizeof(pci_class_13) / sizeof(pci_clookup_t),
-    sizeof(pci_class_14) / sizeof(pci_clookup_t),
-    sizeof(pci_class_15) / sizeof(pci_clookup_t),
-    sizeof(pci_class_16) / sizeof(pci_clookup_t),
-    sizeof(pci_class_17) / sizeof(pci_clookup_t)
+    sizeof(pci_class_0) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_1) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_2) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_3) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_4) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_5) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_6) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_7) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_8) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_9) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_10) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_11) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_12) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_13) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_14) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_15) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_16) / sizeof(struct pci_class_lookup),
+    sizeof(pci_class_17) / sizeof(struct pci_class_lookup)
 };
 
 uint32_t pci_read_word(uint8_t bus, uint8_t dev, uint8_t func, uint8_t off) {
-    pci_cfg_addr_t address = {
+    union pci_config_address address = {
         .cfg = {
             .en = 1,
             .bus = bus,
@@ -258,12 +258,12 @@ uint8_t pci_read_byte(uint8_t bus, uint8_t dev, uint8_t func, uint8_t off) {
 }
 
 uint16_t pci_get_vendor(uint8_t bus, uint8_t dev, uint8_t func) {
-    return pci_read_short(bus, dev, func, offsetof(pci_hc_t, vid));
+    return pci_read_short(bus, dev, func, offsetof(struct pci_header_common, vid));
 }
 
 uint32_t* pci_get_bars(uint8_t bus, uint8_t dev, uint8_t func) {
     if(pci_get_vendor(bus, dev, func) == 0xFFFF) return NULL;
-    uint8_t header_type = pci_read_byte(bus, dev, func, offsetof(pci_hc_t, header_type));
+    uint8_t header_type = pci_read_byte(bus, dev, func, offsetof(struct pci_header_common, header_type));
     size_t limit;
     switch(header_type & 0x7F) {
         case 0: limit = 6; break;
@@ -272,7 +272,7 @@ uint32_t* pci_get_bars(uint8_t bus, uint8_t dev, uint8_t func) {
     }
     uint32_t* bars = kmalloc(6 * sizeof(uint32_t), 0);
     for(size_t i = 0; i < limit; i++) {
-        uint32_t bar = pci_read_word(bus, dev, func, sizeof(pci_hc_t) + (i * sizeof(uint32_t)));
+        uint32_t bar = pci_read_word(bus, dev, func, sizeof(struct pci_header_common) + (i * sizeof(uint32_t)));
         bars[i] = bar;
     }
     return bars;
@@ -280,28 +280,28 @@ uint32_t* pci_get_bars(uint8_t bus, uint8_t dev, uint8_t func) {
 
 void* pci_get_data(uint8_t bus, uint8_t dev, uint8_t func) {
     if(pci_get_vendor(bus, dev, func) == 0xFFFF) return NULL;
-    uint32_t data[sizeof(pci_hc_t) / sizeof(uint32_t)];
-    for(size_t i = 0; i < sizeof(pci_hc_t); i += sizeof(uint32_t)) {
+    uint32_t data[sizeof(struct pci_header_common) / sizeof(uint32_t)];
+    for(size_t i = 0; i < sizeof(struct pci_header_common); i += sizeof(uint32_t)) {
         data[i / sizeof(uint32_t)] = pci_read_word(bus, dev, func, i);
     }
-    pci_hc_t* hc = (pci_hc_t*)data;
+    struct pci_header_common* hc = (struct pci_header_common*)data;
     void* ret = NULL;
     switch(hc->header_type & 0x7F) {
         case 0:
-            ret = kmalloc(sizeof(pci_hc_t) + sizeof(pci_h0_t), 0);
-            memcpy(ret, hc, sizeof(pci_hc_t));
-            uint32_t* buf = (uint32_t*)((uint8_t*)ret + sizeof(pci_hc_t));
-            for(size_t i = 0; i < sizeof(pci_h0_t); i += sizeof(uint32_t)) {
-                buf[i / sizeof(uint32_t)] = pci_read_word(bus, dev, func, sizeof(pci_hc_t) + i);
+            ret = kmalloc(sizeof(struct pci_header_common) + sizeof(struct pci_header_0), 0);
+            memcpy(ret, hc, sizeof(struct pci_header_common));
+            uint32_t* buf = (uint32_t*)((uint8_t*)ret + sizeof(struct pci_header_common));
+            for(size_t i = 0; i < sizeof(struct pci_header_0); i += sizeof(uint32_t)) {
+                buf[i / sizeof(uint32_t)] = pci_read_word(bus, dev, func, sizeof(struct pci_header_common) + i);
             }
             break;
 
         case 1:
-            ret = kmalloc(sizeof(pci_hc_t) + sizeof(pci_h1_t), 0);
-            memcpy(ret, hc, sizeof(pci_hc_t));
-            buf = (uint32_t*)((uint8_t*)ret + sizeof(pci_hc_t));
-            for(size_t i = 0; i < sizeof(pci_h1_t); i += sizeof(uint32_t)) {
-                buf[i / sizeof(uint32_t)] = pci_read_word(bus, dev, func, sizeof(pci_hc_t) + i);
+            ret = kmalloc(sizeof(struct pci_header_common) + sizeof(struct pci_header_1), 0);
+            memcpy(ret, hc, sizeof(struct pci_header_common));
+            buf = (uint32_t*)((uint8_t*)ret + sizeof(struct pci_header_common));
+            for(size_t i = 0; i < sizeof(struct pci_header_1); i += sizeof(uint32_t)) {
+                buf[i / sizeof(uint32_t)] = pci_read_word(bus, dev, func, sizeof(struct pci_header_common) + i);
             }
             break;
     }
@@ -323,7 +323,7 @@ const char* pci_get_classname(uint8_t class_code, uint8_t subclass)
 
 void pci_check_function(uint8_t bus, uint8_t dev, uint8_t func) {
     void* data = pci_get_data(bus, dev, func);
-    pci_hc_t* hdr = (pci_hc_t*)data;
+    struct pci_header_common* hdr = (struct pci_header_common*)data;
     puts("\r\n");
     kprintf(LOG_INFO, "pci", "%02x %02x.%02x:%x (%02x) %s %04x:%04x\r\n",
         hdr->header_type,
@@ -337,7 +337,7 @@ void pci_check_function(uint8_t bus, uint8_t dev, uint8_t func) {
         case 0:
             uint32_t* bars = pci_get_bars(bus, dev, func);
             if(bars == NULL) return;
-            pci_device_t* device = kmalloc(sizeof(pci_device_t), 0);
+            struct pci_device* device = kmalloc(sizeof(struct pci_device), 0);
             memcpy(device->bar, bars, 6 * sizeof(uint32_t));
             
             for(int i = 0; i < 6; i++) {
@@ -367,17 +367,17 @@ void pci_check_function(uint8_t bus, uint8_t dev, uint8_t func) {
 
             device->prog_if = hdr->prog_if;
             device->device.id.bus_type = BUS_TYPE_PCI;
-            device->device.id.pci = (pci_device_id_t){
+            device->device.id.pci = (struct pci_devid){
                 .vid = hdr->vid,
                 .did = hdr->did,
                 .class_code = hdr->class_code,
                 .subclass = hdr->subclass
             };
-            device_publish((device_t*)device);
+            device_publish((struct device*)device);
             break;
         
         case 1:
-            pci_h1_t* h1 = (pci_h1_t*)((uint8_t*)data + sizeof(pci_hc_t));
+            struct pci_header_1* h1 = (struct pci_header_1*)((uint8_t*)data + sizeof(struct pci_header_common));
             kprintf(LOG_INFO, "pci", "Bridge %02x->%02x (sub %02x)\r\n",
                 h1->prim_bus, h1->sec_bus, h1->subordinate_bus
             );
@@ -391,7 +391,7 @@ void pci_enumerate() {
             uint16_t vendor = pci_get_vendor(bus, dev, 0);
             if(vendor == 0xFFFF) continue;
             pci_check_function(bus, dev, 0);
-            uint8_t htype = pci_read_byte(bus, dev, 0, offsetof(pci_hc_t, header_type));
+            uint8_t htype = pci_read_byte(bus, dev, 0, offsetof(struct pci_header_common, header_type));
             if(htype & 0x80) {
                 for(int func = 1; func < 8; func++) {
                     vendor = pci_get_vendor(bus, dev, func);

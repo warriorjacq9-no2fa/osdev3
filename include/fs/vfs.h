@@ -53,75 +53,7 @@
 #define S_ISCHR(n)  (n & 0x2000)
 #define S_ISFIFO(n) (n & 0x1000)
 
-
-typedef struct vnode vnode_t;
-typedef struct stat stat_t;
-typedef struct vnode_ops vops_t;
-
-/**
- * Collection of driver-implemented functions
- */
-struct vnode_ops {
-    /**
-     * Open a file
-     * @param node vnode to initialize
-     * @param filename Absolute filepath to open
-     * @param flags Flags to use when opening file
-     * @param ... Creation mode to use if using O_CREAT or O_TMPFILE
-     * @return 0 on success, <0 on failure
-    */
-    int (*open)(vnode_t* node, const char* filename, int flags, ...);
-    /**
-     * Close a file
-     * @param node vnode to close
-     * @return 0 on success, <0 on failure
-     */
-    int (*close)(vnode_t* node);
-    
-    /**
-     * Read data from a file
-     * @param node vnode to read
-     * @param buf Buffer to write data into
-     * @param off Offset to start reading from in bytes
-     * @param len Length to read in bytes
-     * @return length read on success, <0 on failure
-     */
-    ssize_t (*read)(vnode_t* node, void* buf, size_t off, size_t len);
-    
-    /**
-     * Write data to a file
-     * @param node vnode to write
-     * @param buf Buffer of data to write
-     * @param off Offset to start writing to in bytes
-     * @param len Length to write in bytes
-     * @return Length written on success, <0 on failure
-     */
-    ssize_t (*write)(vnode_t* node, void* buf, size_t off, size_t len);
-    
-    /**
-     * Fetch info of a file without opening it
-     * @param filename Absolute filepath to stat
-     * @param buf Buffer to write data into, should be {@code sizeof(stat_t)} bytes long
-     */
-    int (*stat)(const char* filename, stat_t* buf);
-    
-    /**
-     * Fetch info of an opened file
-     * @param node vnode to stat
-     * @param buf Buffer to write data into, should be {@code sizeof(stat_t)} bytes long
-     */
-    int (*fstat)(vnode_t* node, stat_t* buf);
-};
-
-/**
- * Represents a file
- */
-struct vnode {
-    vops_t *ops; ///< Methods associated with this vnode
-    int flags; ///< Flags that were passed to open
-    int mode; ///< Mode (permissions) of the file
-    void* private; ///< Private data, filesystem-specific
-};
+struct vnode;
 
 /**
  * Represents the info returned by a vnode_ops::stat or vnode_ops::fstat call
@@ -135,6 +67,71 @@ struct stat {
     size_t st_blksize; ///< Block size of filesystem
     size_t st_blocks; ///< Number of blocks the file owns
     int32_t st_atime, st_mtime, st_ctime; ///< Access, modify, and create times for file
+};
+
+/**
+ * Collection of driver-implemented functions
+ */
+struct vnode_ops {
+    /**
+     * Open a file
+     * @param node vnode to initialize
+     * @param filename Absolute filepath to open
+     * @param flags Flags to use when opening file
+     * @param ... Creation mode to use if using O_CREAT or O_TMPFILE
+     * @return 0 on success, <0 on failure
+    */
+    int (*open)(struct vnode* node, const char* filename, int flags, ...);
+    /**
+     * Close a file
+     * @param node vnode to close
+     * @return 0 on success, <0 on failure
+     */
+    int (*close)(struct vnode* node);
+    
+    /**
+     * Read data from a file
+     * @param node vnode to read
+     * @param buf Buffer to write data into
+     * @param off Offset to start reading from in bytes
+     * @param len Length to read in bytes
+     * @return length read on success, <0 on failure
+     */
+    ssize_t (*read)(struct vnode* node, void* buf, size_t off, size_t len);
+    
+    /**
+     * Write data to a file
+     * @param node vnode to write
+     * @param buf Buffer of data to write
+     * @param off Offset to start writing to in bytes
+     * @param len Length to write in bytes
+     * @return Length written on success, <0 on failure
+     */
+    ssize_t (*write)(struct vnode* node, void* buf, size_t off, size_t len);
+    
+    /**
+     * Fetch info of a file without opening it
+     * @param filename Absolute filepath to stat
+     * @param buf Buffer to write data into, should be {@code sizeof(stat_t)} bytes long
+     */
+    int (*stat)(const char* filename, struct stat* buf);
+    
+    /**
+     * Fetch info of an opened file
+     * @param node vnode to stat
+     * @param buf Buffer to write data into, should be {@code sizeof(stat_t)} bytes long
+     */
+    int (*fstat)(struct vnode* node, struct stat* buf);
+};
+
+/**
+ * Represents a file
+ */
+struct vnode {
+    struct vnode_ops* ops; ///< Methods associated with this vnode
+    int flags; ///< Flags that were passed to open
+    int mode; ///< Mode (permissions) of the file
+    void* private; ///< Private data, filesystem-specific
 };
 
 #endif

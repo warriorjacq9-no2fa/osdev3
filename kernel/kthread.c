@@ -13,7 +13,7 @@
 void _kthread_init();
 static initcall_t kthread_init __initcall_1 = _kthread_init;
 
-kt_context_t *ctx_buf;
+struct kt_context *ctx_buf;
 size_t c_thread;
 size_t max_t;
 bool has_thread = false;
@@ -21,13 +21,13 @@ bool has_thread = false;
 void _kthread_init() {
     lock();
     max_t = MAX_THREADS;
-    ctx_buf = kmalloc(max_t * sizeof(kt_context_t), 0);
+    ctx_buf = kmalloc(max_t * sizeof(struct kt_context), 0);
     if(!ctx_buf) return; // TODO: panic
     kprintf(LOG_INFO, "kthread", "Allocated thread buffer for %u threads at %p\r\n", max_t, ctx_buf);
-    memset(ctx_buf, 0, max_t * sizeof(kt_context_t));
+    memset(ctx_buf, 0, max_t * sizeof(struct kt_context));
     c_thread = 0;
     // Establish the kernel as thread 0
-    kt_context_t *kctx = &ctx_buf[0];
+    struct kt_context *kctx = &ctx_buf[0];
     kctx->thread = NULL;
     kctx->state = TS_RUNNING;
     kctx->stack_base = (void*)KSTACK_BASE;
@@ -54,7 +54,7 @@ int kthread_create(size_t *fd, kthread_t thread, void* arg, char priv) {
         kprintf(LOG_WARN, "kthread", "kmalloc returned NULL\r\n");
         return 1;
     }
-    kt_context_t *ctx = &ctx_buf[t];
+    struct kt_context *ctx = &ctx_buf[t];
     ctx->thread = thread;
     ctx->state = TS_RUNNING;
     ctx->arg = arg;
@@ -86,7 +86,7 @@ void kthread_schedule(uintptr_t **curr_sp, uintptr_t **next_sp) {
         if(i >= max_t) return;
         if(ctx_buf[tn].state == TS_DONE) {
             // If a thread has just returned, free its stack and mark it as unused
-            kt_context_t *ctx = &ctx_buf[tn];
+            struct kt_context *ctx = &ctx_buf[tn];
             if(tn != 0) {
                 kfree(ctx->stack_base);
                 kfree(ctx->kstack_base);
@@ -106,7 +106,7 @@ void* kthread_join(size_t fd) {
 }
 
 void kthread_ret(void* res) {
-    kt_context_t *ctx = &ctx_buf[c_thread];
+    struct kt_context *ctx = &ctx_buf[c_thread];
     ctx->state = TS_DONE;
     ctx->res = res;
     kprintf(LOG_INFO, "kthread", "Thread %u exited\r\n", c_thread);

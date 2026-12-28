@@ -51,16 +51,16 @@ inline void unlock() {
     asm volatile("sti");
 }
 
-static tss_entry_t *tss;
+static struct tss_entry* tss;
 extern uint8_t gdt_start[48];
 extern void flush_tss(void);
 
 void _usermode_init() {
-    tss = kmalloc(sizeof(tss_entry_t), 0);
-    memset(tss, 0, sizeof(tss_entry_t));
+    tss = kmalloc(sizeof(struct tss_entry), 0);
+    memset(tss, 0, sizeof(struct tss_entry));
 
     uint32_t addr = (uint32_t)tss;
-    uint32_t size = sizeof(tss_entry_t) - 1;
+    uint32_t size = sizeof(struct tss_entry) - 1;
 
     gdt_start[5 * 8 + 0] = size & 0xFF; // Limit 0
     gdt_start[5 * 8 + 1] = (size >> 8) & 0xFF; // Limit 1

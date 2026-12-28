@@ -30,7 +30,7 @@ static bool ext, shift, caps;
 
 void ps2_irq() {
     uint8_t sc = inb(0x60);
-    kevent_input_t evt;
+    struct kevent_input evt;
     evt.type = KEVENT_KEY;
     if(ext) { // TODO: PS/2 extended
         ext = false;

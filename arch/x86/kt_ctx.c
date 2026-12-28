@@ -1,9 +1,10 @@
 #include <ctx.h>
 #include <kernel/klog.h>
+#include <kernel/kthread.h>
 
-void kt_init_context(kt_context_t *ctx, char priv) {
-    uint32_t *stack_top = (uint32_t *)((uint8_t *)ctx->stack_base + THREAD_STACK_SIZE);
-    uint32_t *sp = stack_top;
+void kt_init_context(struct kt_context *ctx, char priv) {
+    uint32_t* stack_top = (uint32_t*)((uint8_t*)ctx->stack_base + THREAD_STACK_SIZE);
+    uint32_t* sp = stack_top;
 
     uint32_t sel_data, sel_code;
     switch(priv) {

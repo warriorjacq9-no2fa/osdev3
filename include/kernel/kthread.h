@@ -27,7 +27,7 @@ enum ktask_state {
 /**
  * Represents all of the info associated with a thread
  */
-typedef struct kt_context {
+struct kt_context {
     kthread_t thread; ///< The function called in this thread
     volatile unsigned char state; ///< The thread's state, see enum ktast_state
     void* arg; ///< The argument passed to this thread
@@ -37,7 +37,7 @@ typedef struct kt_context {
     void* kstack_base; ///< The bottom of this threads's kernel stack, which is used for things like syscalls
     uintptr_t sp; ///< This thread's current stack pointer inside of the stack at stack_base
     uintptr_t ksp; ///< This thread's current kernel stack pointer inside of the stack at kstack_base
-} kt_context_t;
+};
 
 /**
  * Call within a kernel thread to exit

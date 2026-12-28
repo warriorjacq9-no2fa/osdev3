@@ -17,7 +17,7 @@ char* klog_prefix(enum klog_level level, const char* namespace) {
 
     switch(level) {
         case LOG_INFO:
-            setcolor(FG_GRAY, FG_BLACK);
+            setcolor(FG_GRAY, BG_BLACK);
             *p++ = 'I';
             *p++ = 'N';
             *p++ = 'F';
@@ -25,7 +25,7 @@ char* klog_prefix(enum klog_level level, const char* namespace) {
             break;
         
         case LOG_WARN:
-            setcolor(FG_YELLOW, FG_BLACK);
+            setcolor(FG_YELLOW, BG_BLACK);
             *p++ = 'W';
             *p++ = 'A';
             *p++ = 'R';
@@ -33,7 +33,7 @@ char* klog_prefix(enum klog_level level, const char* namespace) {
             break;
 
         case LOG_ERR:
-            setcolor(FG_RED, FG_BLACK);
+            setcolor(FG_RED, BG_BLACK);
             *p++ = ' ';
             *p++ = 'E';
             *p++ = 'R';

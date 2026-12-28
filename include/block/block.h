@@ -9,8 +9,7 @@
  * @brief Block (storage) device abstraction layer
  */
 
-typedef struct block_ops blkops_t;
-typedef struct block_device blkdev_t;
+struct block_dev;
 
 /**
  * Functions associated with a block device
@@ -23,7 +22,7 @@ struct block_ops {
      * @param lba Logical Block Address (block number) to read from
      * @param count Number of blocks to read
      */
-    int (*read)(blkdev_t* dev, void* buf, size_t lba, size_t count);
+    int (*read)(struct block_dev* dev, void* buf, size_t lba, size_t count);
 
     /**
      * Write blocks to a block device
@@ -32,15 +31,15 @@ struct block_ops {
      * @param lba Logical Block Address to write to
      * @param count Number of blocks to write
      */
-    int (*write)(blkdev_t* dev, const void* buf, size_t lba, size_t count);
+    int (*write)(struct block_dev* dev, const void* buf, size_t lba, size_t count);
 };
 
 /**
  * Represents a block device
  */
-struct block_device {
-    blkops_t* ops; ///< Methods associated with this block device
-    driver_t* driver; ///< Driver associated with this block device
+struct block_dev {
+    struct block_ops* ops; ///< Methods associated with this block device
+    struct driver* driver; ///< Driver associated with this block device
     char* name; ///< FS-mountable name, e.g. hda1 or nvme0n1p2
     unsigned int id; ///< Driver-specific
 
@@ -53,13 +52,13 @@ struct block_device {
  * @param dev Device structure to add
  * @return 0 on success, 1 on failure
  */
-int add_blkdev(blkdev_t* dev);
+int add_blkdev(struct block_dev* dev);
 
 /**
  * Get the default block device
  * TODO: replace this with VFS lookup
  * @return The default block device
  */
-blkdev_t* default_blkdev();
+struct block_dev* default_blkdev();
 
 #endif

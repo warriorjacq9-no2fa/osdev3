@@ -20,7 +20,7 @@
 /**
  * The kernel keycode set
  */
-typedef enum kevent_key {
+enum kevent_key {
     KEY_RESERVED,
     KEY_ESC,
     KEY_1,
@@ -148,29 +148,29 @@ typedef enum kevent_key {
     KEY_LEFTMETA,
     KEY_RIGHTMETA,
     KEY_COMPOSE,
-} kevent_key_t;
+};
 
 /**
  * The types of input available
  */
-typedef enum kevent_input_type {
+enum kevent_input_type {
     KEVENT_KEY,
     KEVENT_CHAR,
     KEVENT_REL,
     KEVENT_ABS,
     KEVENT_DEVICE
-} kevent_itype_t;
+};
 
 /**
  * The core kevent structure.
  * Represents an input event
  */
-typedef struct kevent_input {
-    kevent_itype_t type; ///< The type of event
+struct kevent_input {
+    enum kevent_input_type type; ///< The type of event
 
     union {
         struct {
-            kevent_key_t keycode; ///< The keycode received
+            enum kevent_key keycode; ///< The keycode received
             bool pressed; ///< True for a keydown event, false for a keyup event
         } key; ///< Data associated with a KEVENT_KEY event
 
@@ -189,27 +189,27 @@ typedef struct kevent_input {
         } abs; ///< Data associated with a KEVENT_ABS event
     };
 
-} kevent_input_t;
+};
 
 /**
  * The kevent consumer callback function type
  */
-typedef void (*kevent_callback_t)(kevent_input_t*);
+typedef void (*kevent_callback_t)(struct kevent_input*);
 
 /**
  * The kevent consumer structure
 */
-typedef struct kevent_consumer {
+struct kevent_consumer {
     kevent_callback_t callback; ///< Callback function for this consumer
-    kevent_itype_t type; ///< Input type the function expects
-} kevent_consumer_t;
+    enum kevent_input_type type; ///< Input type the function expects
+};
 
 /**
  * Register an input consumer.
  * @param consumer kevent consumer structure representing the input consumer to register
  * @return 1 on failure, 0 on success
  */
-int kevent_register(kevent_consumer_t consumer);
+int kevent_register(struct kevent_consumer consumer);
 
 /**
  * Thread function to process pending events
@@ -223,6 +223,6 @@ void* kevent_proc(void* arg);
  * @param evt Event structure to send
  * @return 1 on failure, 0 on success
  */
-int kinput(kevent_input_t *evt);
+int kinput(struct kevent_input *evt);
 
 #endif

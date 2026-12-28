@@ -7,7 +7,7 @@
 #include <kernel/kevent.h>
 
 static uint8_t buf[128];
-static ringbuffer_t rb_tx;
+static struct ringbuffer rb_tx;
 void serial_init() {
     memset(buf, 0, sizeof(buf));
     rb_init(&rb_tx, buf, sizeof(buf), sizeof(uint8_t));
@@ -81,7 +81,7 @@ void serial_irq() {
     }
     return;
 event:
-    kevent_input_t evt = {
+    struct kevent_input evt = {
         .type = KEVENT_CHAR,
         .ch.character = data
     };

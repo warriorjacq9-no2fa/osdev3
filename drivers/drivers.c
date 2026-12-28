@@ -8,18 +8,18 @@
 void _driver_init();
 static initcall_t driver_init __initcall_2 = _driver_init;
 
-static driver_t* drivers[256];
+static struct driver* drivers[256];
 static size_t d_idx;
 
 void _driver_init() {
     d_idx = 0;
 }
 
-void driver_register(driver_t* drv) {
+void driver_register(struct driver* drv) {
     drivers[d_idx++] = drv;
 }
 
-void driver_unregister(driver_t* drv) {
+void driver_unregister(struct driver* drv) {
     for(int i = 0; i < d_idx; i++) {
         if(drivers[i] == drv) {
             drivers[i] = 0;
@@ -28,7 +28,7 @@ void driver_unregister(driver_t* drv) {
     }
 }
 
-void device_publish(device_t *dev) {
+void device_publish(struct device *dev) {
     switch(dev->id.bus_type) {
         case BUS_TYPE_PCI:
             kprintf(LOG_INFO, "drivers", "PCI device published: %u.%u %04x:%04x\r\n",
@@ -42,7 +42,7 @@ void device_publish(device_t *dev) {
     }
     for(size_t i = 0; i < d_idx; i++) {
         size_t j = 0;
-        device_id_t *id;
+        struct devid *id;
         while((id = &drivers[i]->id_table[j])->bus_type != BUS_TYPE_COUNT) {
             if(dev->id.bus_type != id->bus_type) goto next;
             switch(dev->id.bus_type) {
@@ -63,4 +63,4 @@ next:
     }
 }
 
-void device_unpublish(device_t* dev) {}
+void device_unpublish(struct device* dev) {}

@@ -1,8 +1,8 @@
 #include <kernel/dllist.h>
 #include <kernel/kmalloc.h>
 
-dllist_t* dllist_create() {
-    dllist_t* list = kmalloc(sizeof(dllist_t), 0);
+struct doubly_linked_list* dllist_create() {
+    struct doubly_linked_list* list = kmalloc(sizeof(struct doubly_linked_list), 0);
     if(list) {
         list->next = NULL;
         list->prev = NULL;
@@ -10,11 +10,11 @@ dllist_t* dllist_create() {
     return list;
 }
 
-void dllist_append(dllist_t* list, void* data) {
-    dllist_t* entry = kmalloc(sizeof(dllist_t), 0);
+void dllist_append(struct doubly_linked_list* list, void* data) {
+    struct doubly_linked_list* entry = kmalloc(sizeof(struct doubly_linked_list), 0);
     entry->data = data;
     entry->next = NULL;
-    dllist_t* ptr = list;
+    struct doubly_linked_list* ptr = list;
     while(ptr->next) {
         ptr = ptr->next;
     }
@@ -22,11 +22,11 @@ void dllist_append(dllist_t* list, void* data) {
     ptr->next = entry;
 }
 
-dllist_t* dllist_prepend(dllist_t* list, void* data) {
-    dllist_t* entry = kmalloc(sizeof(dllist_t), 0);
+struct doubly_linked_list* dllist_prepend(struct doubly_linked_list* list, void* data) {
+    struct doubly_linked_list* entry = kmalloc(sizeof(struct doubly_linked_list), 0);
     entry->data = data;
     entry->prev = NULL;
-    dllist_t* ptr = list;
+    struct doubly_linked_list* ptr = list;
     while(ptr->prev) {
         ptr = ptr->prev;
     }
@@ -35,10 +35,10 @@ dllist_t* dllist_prepend(dllist_t* list, void* data) {
     return entry;
 }
 
-void dllist_remove(dllist_t* list, size_t idx, bool shouldFree) {
+void dllist_remove(struct doubly_linked_list* list, size_t idx, bool shouldFree) {
     size_t cur = 0;
     idx += 1; // Account for the root list element
-    dllist_t* ptr = list;
+    struct doubly_linked_list* ptr = list;
     while(cur < idx && ptr) {
         ptr = ptr->next;
         cur++;
@@ -50,10 +50,10 @@ void dllist_remove(dllist_t* list, size_t idx, bool shouldFree) {
     kfree(ptr);
 }
 
-void* dllist_get(dllist_t* list, size_t idx) {
+void* dllist_get(struct doubly_linked_list* list, size_t idx) {
     size_t cur = 0;
     idx += 1; // Account for the root list element
-    dllist_t* ptr = list;
+    struct doubly_linked_list* ptr = list;
     while(cur < idx && ptr) {
         ptr = ptr->next;
         cur++;
@@ -62,9 +62,9 @@ void* dllist_get(dllist_t* list, size_t idx) {
     else return NULL;
 }
 
-size_t dllist_len(dllist_t* list) {
+size_t dllist_len(struct doubly_linked_list* list) {
     size_t len = 0;
-    dllist_t* cur = list->next;
+    struct doubly_linked_list* cur = list->next;
     while(cur) {
         len++;
         cur = cur->next;

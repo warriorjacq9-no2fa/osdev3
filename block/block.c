@@ -7,7 +7,7 @@ void _blkdev_init();
 
 static initcall_t blkdev_init __initcall_3 = _blkdev_init;
 
-static dllist_t* devices;
+static struct doubly_linked_list* devices;
 static size_t dev_count;
 
 void _blkdev_init() {
@@ -15,7 +15,7 @@ void _blkdev_init() {
     dev_count = 0;
 }
 
-int add_blkdev(blkdev_t* dev) {
+int add_blkdev(struct block_dev* dev) {
     dllist_append(devices, dev);
     dev_count++;
     kprintf(LOG_INFO, "block", "Device %s (%04X) registered, size=%lu count=%lu\r\n",
@@ -24,7 +24,7 @@ int add_blkdev(blkdev_t* dev) {
     return 0;
 }
 
-blkdev_t* default_blkdev() {
-    blkdev_t* dev = dllist_get(devices, 0);
+struct block_dev* default_blkdev() {
+    struct block_dev* dev = dllist_get(devices, 0);
     return dev;
 }

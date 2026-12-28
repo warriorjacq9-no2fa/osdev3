@@ -5,12 +5,12 @@
 
 #define KSTACK_BASE 0xC0010000
 
-typedef struct registers {
+struct registers {
     uint32_t edi, esi, ebp, esp;
     uint32_t ebx, edx, ecx, eax;
-} registers_t;
+};
 
-typedef struct tss_entry {
+struct tss_entry {
     uint32_t prev_tss;
 	uint32_t esp0;
 	uint32_t ss0;
@@ -38,7 +38,7 @@ typedef struct tss_entry {
 	uint32_t ldt;
 	uint16_t trap;
 	uint16_t iomap_base;
-} tss_entry_t;
+} __attribute__((packed));
 
 void wait();
 uint32_t get_cr0();

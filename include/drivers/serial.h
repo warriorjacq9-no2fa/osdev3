@@ -6,10 +6,10 @@
 
 #define COM1 0x3F8
 
-typedef struct serial_device {
+struct serial_device {
     uint32_t base;
     bool mmio;
-} serial_dev_t;
+};
 
 void serial_init();
 void serial_putc(char c);

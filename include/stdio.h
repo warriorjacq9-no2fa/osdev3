@@ -9,7 +9,7 @@
 #define __has_include(x) 0
 #endif
 
-enum fg_color {
+enum fg_color: uint8_t {
     FG_BLACK,
     FG_BLUE,
     FG_GREEN,
@@ -21,7 +21,7 @@ enum fg_color {
     FG_LIGHT
 };
 
-enum bg_color {
+enum bg_color: uint8_t {
     BG_BLACK,
     BG_BLUE = 0x10,
     BG_GREEN = 0x20,
@@ -35,7 +35,7 @@ enum bg_color {
 
 void puts(const char* s);
 void putc(char c);
-void setcolor(uint8_t fg, uint8_t bg);
+void setcolor(enum fg_color fg, enum bg_color bg);
 
 int printf(const char* format, ...);
 int vprintf(const char* format, va_list list);

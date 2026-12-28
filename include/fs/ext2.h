@@ -116,7 +116,7 @@
 /**
  * Contains info about the filesystem
  */
-typedef struct ext2_superblock {
+struct ext2_superblock {
     uint32_t    inodes_count; ///< Total number of used and free inodes
     uint32_t    blocks_count; ///< Total number of used, free, and reserved blocks
     uint32_t    r_blocks_count; ///< Total number of blocks reserved for the super user
@@ -142,13 +142,13 @@ typedef struct ext2_superblock {
     uint32_t    rev_level; ///< Revision level, if > 0 the extended superblock exists
     uint16_t    def_resuid; ///< Default uid for reserved blocks
     uint16_t    def_resgid; ///< Default gid for reserved blocks
-} __attribute__((packed)) ext2_sb_t;
+} __attribute__((packed));
 
 /**
  * Contains more info about the filesystem.
  * Only exists if ext2_superblock::rev_level is > 0
  */
-typedef struct ext2_superblock_ext {
+struct ext2_superblock_ext {
     uint32_t    first_ino; ///< Index of the first useable inode for standard files
     uint16_t    inode_size; ///< Size in bytes of the inode structure
     uint16_t    block_group_nr; ///< Block group number holding the superblock
@@ -170,13 +170,13 @@ typedef struct ext2_superblock_ext {
     uint8_t     def_hash_version; ///< Default hash version
     uint32_t    default_mount_options; ///< Default mount options
     uint32_t    first_meta_bg; ///< Block group ID of the first meta block group
-} __attribute__((packed)) ext2_sb_ext_t;
+} __attribute__((packed));
 
 /**
  * Describes a block group.
  * A block group is a group of blocks and inodes and is where a driver looks up blocks and inodes
  */
-typedef struct ext2_bg_descriptor {
+struct ext2_bg_descriptor {
     uint32_t    block_bitmap; ///< Block ID of the first block of the block bitmap
     uint32_t    inode_bitmap; ///< Block ID of the first block of the inode bitmap
     uint32_t    inode_table; ///< Block ID ot the first block of the inode table
@@ -185,7 +185,7 @@ typedef struct ext2_bg_descriptor {
     uint16_t    used_dirs_count; ///< Total number of inodes allocated for directories in this group
     uint16_t    pad;
     uint8_t     reserved[12];
-} ext2_bgdesc_t;
+};
 
 #define EIT_FIFO    0x1000
 #define EIT_CHAR    0x2000
@@ -223,7 +223,7 @@ typedef struct ext2_bg_descriptor {
 /**
  * Represents an inode, which contains info about a file
  */
-typedef struct ext2_inode {
+struct ext2_inode {
     uint16_t    mode; ///< Format and access rights
     uint16_t    uid; ///< UID associated with the file
     union {
@@ -248,7 +248,7 @@ typedef struct ext2_inode {
     };
     uint32_t    faddr; ///< Location of the file fragment
     uint32_t    osd2[3];
-} __attribute__((packed)) ext2_inode_t;
+} __attribute__((packed));
 
 /**
  * Type of directory
@@ -267,7 +267,7 @@ enum ext2_dir_type {
 /**
  * An entry in a directory table
  */
-typedef struct ext2_dir_entry {
+struct ext2_dir_entry {
     uint32_t    inode; ///< Inode of directory
     uint16_t    rec_len; ///< Total size of entry
     uint8_t     name_len; ///< Length of directory name, bottom byte
@@ -276,7 +276,7 @@ typedef struct ext2_dir_entry {
         uint8_t name_len_high; ///< Length of directory name, upper byte
     };
     char        name[]; ///< Name of directory
-} __attribute__((packed)) ext2_dir_entry_t;
+} __attribute__((packed));
 
 /**
  * Initialize the EXT2 driver (TODO: VFS and multiple filesystems)
@@ -293,7 +293,7 @@ int ext2_init(size_t _vol_start);
  * @param ... Creation mode to use if using O_CREAT or O_TMPFILE
  * @return 0 on success, <0 on failure
  */
-int ext2_open(vnode_t* node, const char* filename, int flags, ...);
+int ext2_open(struct vnode* node, const char* filename, int flags, ...);
 
 /**
  * Fetch info about a file without opening it
@@ -301,6 +301,6 @@ int ext2_open(vnode_t* node, const char* filename, int flags, ...);
  * @param buf Data buffer to put stat info in
  * @return 0 on success, <0 on failure
  */
-int ext2_stat(const char* filename, stat_t* buf);
+int ext2_stat(const char* filename, struct stat* buf);
 
 #endif

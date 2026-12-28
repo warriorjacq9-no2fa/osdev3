@@ -1,4 +1,5 @@
 #include <fs/ext2.h>
+#include <fs/vfs.h>
 #include <block/block.h>
 #include <kernel/kmalloc.h>
 #include <kernel/klog.h>
@@ -16,18 +17,18 @@
        __typeof__ (b) _b = (b); \
      _a < _b ? _a : _b; })
 
-typedef struct ext2_private {
-    ext2_inode_t* inode;
+struct ext2_private {
+    struct ext2_inode* inode;
     size_t i_num;
-} ext2_priv_t;
+};
 
-static ext2_sb_t *sb;
-static ext2_sb_ext_t *ext_sb;
-static ext2_bgdesc_t *bgdesc_table;
+static struct ext2_superblock* sb;
+static struct ext2_superblock_ext* ext_sb;
+static struct ext2_bg_descriptor* bgdesc_table;
 static size_t vol_start;
-static blkdev_t* dev; // TODO: multi-block device/mountpoints
+static struct block_dev* dev; // TODO: multi-block device/mountpoints
 
-static vops_t ops;
+static struct vnode_ops ops;
 
 static size_t block_size;
 
@@ -51,7 +52,7 @@ int read(void* buf, size_t off, size_t len) {
     return 0;
 }
 
-ext2_inode_t* get_fp(const char* filepath);
+struct ext2_inode* get_fp(const char* filepath);
 
 static inline size_t block_offset(size_t block) {
     return vol_start + block * block_size;
@@ -87,7 +88,7 @@ size_t get_block_iter(size_t log_block, size_t bnum, size_t iter) {
     }
 }
 
-size_t get_block(ext2_inode_t* inode, size_t log_block) {
+size_t get_block(struct ext2_inode* inode, size_t log_block) {
     const size_t pointers = block_size / sizeof(uint32_t);
 
     // Direct blocks
@@ -115,15 +116,15 @@ size_t get_block(ext2_inode_t* inode, size_t log_block) {
     return 0;
 }
 
-ext2_inode_t* get_inode(size_t in) {
+struct ext2_inode* get_inode(size_t in) {
     if(in == 0) return NULL;
     size_t bg = (in - 1) / sb->inodes_per_group;
     size_t l_id = (in - 1) % sb->inodes_per_group;
 
     size_t inode_table = bgdesc_table[bg].inode_table;
-    size_t inode_size = (sb->rev_level >= 1) ? ext_sb->inode_size : sizeof(ext2_inode_t);
+    size_t inode_size = (sb->rev_level >= 1) ? ext_sb->inode_size : sizeof(struct ext2_inode);
 
-    ext2_inode_t* inode = kmalloc(inode_size, 0);
+    struct ext2_inode* inode = kmalloc(inode_size, 0);
 
     size_t off = block_offset(inode_table) + (l_id * inode_size);
 
@@ -134,7 +135,7 @@ ext2_inode_t* get_inode(size_t in) {
     return inode;
 }
 
-ssize_t ext2_read_inode(ext2_inode_t* inode, void* buf, size_t off, size_t len) {
+ssize_t ext2_read_inode(struct ext2_inode* inode, void* buf, size_t off, size_t len) {
     if(off >= inode->r0_size) return 0;
     if(len > inode->r0_size - off) len = inode->r0_size - off;
 
@@ -163,7 +164,7 @@ ssize_t ext2_read_inode(ext2_inode_t* inode, void* buf, size_t off, size_t len) 
     return (ssize_t)len;
 }
 
-ext2_inode_t* lookup_inode(ext2_inode_t* i_dir, const char* name) {
+struct ext2_inode* lookup_inode(struct ext2_inode* i_dir, const char* name) {
     if(i_dir == NULL) return NULL;
 
     uint8_t* block_buf = kmalloc(block_size, 0);
@@ -182,7 +183,7 @@ ext2_inode_t* lookup_inode(ext2_inode_t* i_dir, const char* name) {
         uint8_t* end = block_buf + got;
 
         while(ptr < end) {
-            ext2_dir_entry_t* d = (ext2_dir_entry_t*)ptr;
+            struct ext2_dir_entry* d = (struct ext2_dir_entry*)ptr;
 
             if(d->rec_len == 0) {
                 kprintf(LOG_WARN, "ext2", "Invalid entry\r\n");
@@ -193,7 +194,7 @@ ext2_inode_t* lookup_inode(ext2_inode_t* i_dir, const char* name) {
                 d->name_len == name_len &&
                 memcmp(d->name, name, name_len) == 0)
             {
-                ext2_inode_t* res = get_inode(d->inode);
+                struct ext2_inode* res = get_inode(d->inode);
                 kfree(block_buf);
                 return res;
             }
@@ -208,10 +209,10 @@ ext2_inode_t* lookup_inode(ext2_inode_t* i_dir, const char* name) {
     return NULL;
 }
 
-ext2_inode_t* get_fp(const char* filepath) {
+struct ext2_inode* get_fp(const char* filepath) {
     char* path = strdup((char*)filepath);
-    ext2_inode_t* i = get_inode(EXT2_ROOT_INO);
-    ext2_inode_t* i_next;
+    struct ext2_inode* i = get_inode(EXT2_ROOT_INO);
+    struct ext2_inode* i_next;
     char* save;
     char* tok = strtok_r(path, "/", &save);
     while(tok != NULL && i != NULL) {
@@ -226,7 +227,7 @@ ext2_inode_t* get_fp(const char* filepath) {
     return i;
 }
 
-size_t lookup_inode_num(ext2_inode_t* i_dir, const char* name) {
+size_t lookup_inode_num(struct ext2_inode* i_dir, const char* name) {
     if(i_dir == NULL) return 0;
 
     uint8_t* block_buf = kmalloc(block_size, 0);
@@ -245,7 +246,7 @@ size_t lookup_inode_num(ext2_inode_t* i_dir, const char* name) {
         uint8_t* end = block_buf + got;
 
         while(ptr < end) {
-            ext2_dir_entry_t* d = (ext2_dir_entry_t*)ptr;
+            struct ext2_dir_entry* d = (struct ext2_dir_entry*)ptr;
 
             if(d->rec_len == 0) {
                 kprintf(LOG_WARN, "ext2", "Invalid entry\r\n");
@@ -277,7 +278,7 @@ size_t get_fp_num(const char* filepath) {
     char* tok = strtok_r(path, "/", &save);
     while(tok != NULL && i != 0) {
         char* next = strtok_r(NULL, "/", &save);
-        ext2_inode_t* in = get_inode(i);
+        struct ext2_inode* in = get_inode(i);
         i_next = lookup_inode_num(in, tok);
         kfree(in);
         i = i_next;
@@ -288,9 +289,9 @@ size_t get_fp_num(const char* filepath) {
     return i;
 }
 
-int ext2_open(vnode_t* node, const char* filename, int flags, ...) {
+int ext2_open(struct vnode* node, const char* filename, int flags, ...) {
     size_t i_num = get_fp_num(filename);
-    ext2_inode_t* inode = get_inode(i_num);
+    struct ext2_inode* inode = get_inode(i_num);
 
     const bool create = (flags & (O_CREAT | O_TMPFILE)) != 0;
 
@@ -306,7 +307,7 @@ int ext2_open(vnode_t* node, const char* filename, int flags, ...) {
 
     if((inode->mode & EXT2_S_IFDIR) && (flags & O_WRONLY)) return -EISDIR;
 
-    ext2_priv_t* private = kmalloc(sizeof(ext2_priv_t), 0);
+    struct ext2_private* private = kmalloc(sizeof(struct ext2_private), 0);
     private->inode = inode;
     private->i_num = i_num;
 
@@ -326,24 +327,24 @@ int ext2_open(vnode_t* node, const char* filename, int flags, ...) {
     return 0;
 }
 
-int ext2_close(vnode_t* node) {
+int ext2_close(struct vnode* node) {
     if(node->private) { // TODO: ext2_free
-        ext2_priv_t* private = (ext2_priv_t*)node->private;
+        struct ext2_private* private = (struct ext2_private*)node->private;
         kfree(private->inode);
         kfree(private);
     }
     return 0;
 }
 
-ssize_t ext2_read(vnode_t* node, void* buf, size_t off, size_t len) {
+ssize_t ext2_read(struct vnode* node, void* buf, size_t off, size_t len) {
     if(len == 0) return 0;
-    return ext2_read_inode(((ext2_priv_t*)node->private)->inode, buf, off, len);
+    return ext2_read_inode(((struct ext2_private*)node->private)->inode, buf, off, len);
 }
 
-int ext2_stat(const char* filename, stat_t* buf) {
+int ext2_stat(const char* filename, struct stat* buf) {
     size_t in = get_fp_num(filename);
     if(in == 0) return -ENOENT;
-    ext2_inode_t* inode = get_inode(in);
+    struct ext2_inode* inode = get_inode(in);
     buf->st_ino = in;
     buf->st_mode = inode->mode;
     buf->st_nlink = inode->links_count;
@@ -359,9 +360,9 @@ int ext2_stat(const char* filename, stat_t* buf) {
     return 0;
 }
 
-int ext2_fstat(vnode_t* node, stat_t* buf) {
-    ext2_priv_t* private = (ext2_priv_t*)node->private;
-    ext2_inode_t* inode = private->inode;
+int ext2_fstat(struct vnode* node, struct stat* buf) {
+    struct ext2_private* private = (struct ext2_private*)node->private;
+    struct ext2_inode* inode = private->inode;
     buf->st_ino = private->i_num;
     buf->st_mode = inode->mode;
     buf->st_nlink = inode->links_count;
@@ -380,16 +381,16 @@ int ext2_init(size_t _vol_start) {
     vol_start = _vol_start;
     dev = default_blkdev();
     kprintf(LOG_INFO, "ext2", "Init on device %s\r\n", dev->name);
-    sb = kmalloc(sizeof(ext2_sb_t), 0);
-    if(read((void*)sb, vol_start + 1024, sizeof(ext2_sb_t))) return -1;
+    sb = kmalloc(sizeof(struct ext2_superblock), 0);
+    if(read((void*)sb, vol_start + 1024, sizeof(struct ext2_superblock))) return -1;
     if(sb->magic != EXT2_SUPER_MAGIC) {
         kprintf(LOG_ERR, "ext2", "Invalid magic\r\n");
         return -1;
     }
     if(sb->rev_level >= 1) {
         kprintf(LOG_INFO, "ext2", "Extended superblock is present\r\n");
-        ext_sb = kmalloc(sizeof(ext2_sb_ext_t), 0);
-        if(read((void*)ext_sb, vol_start + 1024 + sizeof(ext2_sb_t), sizeof(ext2_sb_ext_t)))
+        ext_sb = kmalloc(sizeof(struct ext2_superblock_ext), 0);
+        if(read((void*)ext_sb, vol_start + 1024 + sizeof(struct ext2_superblock), sizeof(struct ext2_superblock_ext)))
             return -1;
     }
     block_size  = (1024 << sb->log_block_size);
@@ -403,7 +404,7 @@ int ext2_init(size_t _vol_start) {
     );
 
     size_t bgdt_block = (sb->log_block_size == 0) ? 2 : 1;
-    size_t bgdt_size = sizeof(ext2_bgdesc_t) * ((sb->blocks_count + sb->blocks_per_group - 1) / sb->blocks_per_group);
+    size_t bgdt_size = sizeof(struct ext2_bg_descriptor) * ((sb->blocks_count + sb->blocks_per_group - 1) / sb->blocks_per_group);
     
     bgdesc_table = kmalloc(bgdt_size, 0);
     if(read((void*)bgdesc_table, block_offset(bgdt_block), bgdt_size))

@@ -16,29 +16,29 @@
 #define GT_INT32    0xE
 #define GT_TRAP32   0xF
 
-typedef struct idt_entry {
+struct idt_entry {
     uint16_t    offset_low;
     uint16_t    segment;
     uint8_t     res;
     uint8_t     flags;
     uint16_t    offset_high;
-} __attribute__((packed)) idt_entry_t;
+} __attribute__((packed));
 
-typedef struct iframe {
-    registers_t r;
+struct iframe {
+    struct registers r;
     uint32_t vector;
     uint32_t err_code;
     uint32_t eip, cs;
     uint32_t eflags;
-} iframe_t;
+} __attribute__((packed));
 
-typedef struct idtr {
+struct idtr {
     uint16_t limit;
     uint32_t base;
-} __attribute__((packed)) idtr_t;
+} __attribute__((packed));
 
-static idt_entry_t idt[129];
-static idtr_t idt_r;
+static struct idt_entry idt[129];
+static struct idtr idt_r;
 
 extern uint32_t isr_stubs[48];
 extern uint32_t isr_syscall;
@@ -95,10 +95,10 @@ void isr_init() {
     idt_r.limit = sizeof(idt) - 1;
 
     asm volatile("lidt %0" : : "m" (idt_r) : "memory");
-    kprintf(LOG_INFO, "x86", "Loaded IDT with %u entries at %p\r\n", sizeof(idt) / sizeof(idt_entry_t), idt);
+    kprintf(LOG_INFO, "x86", "Loaded IDT with %u entries at %p\r\n", sizeof(idt) / sizeof(struct idt_entry), idt);
 }
 
-void exception_handler(iframe_t *iframe) {
+void exception_handler(struct iframe* iframe) {
     if(iframe->vector > 31 && iframe->vector < 128) {
         switch(iframe->vector - 32) {
             // Timer IRQ is in assembly

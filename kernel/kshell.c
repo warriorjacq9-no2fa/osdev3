@@ -86,7 +86,7 @@ void kshell_proc(char* str) {
                 kprintf(LOG_WARN, "kernel", "Usage: read <filepath>\r\n");
                 break;
             }
-            vnode_t fd;
+            struct vnode fd;
             int res;
             if((res = ext2_open(&fd, fp, O_RDONLY)) < 0) {
                 if(res == -ENOENT)
@@ -95,7 +95,7 @@ void kshell_proc(char* str) {
                     kprintf(LOG_WARN, "kernel", "Stat failed with code %d\r\n", res);
                 break;
             }
-            stat_t data;
+            struct stat data;
             if((res = fd.ops->fstat(&fd, &data)) < 0) {
                 kprintf(LOG_WARN, "kernel", "Read (Stat) failed with code %d\r\n", res);
                 break;
@@ -198,7 +198,7 @@ void hist_move(int direction) {
     shellptr = strlen(shellbuf);
 }
 
-void kconsumer_shell(kevent_input_t *evt) {
+void kconsumer_shell(struct kevent_input *evt) {
     char c = evt->ch.character;
     if(c == '\r') c = '\n'; // Enter on terminal emulators sends a carriage return
     switch(state) {
@@ -257,7 +257,7 @@ void kconsumer_shell(kevent_input_t *evt) {
     }
 }
 
-void kconsumer_arrows(kevent_input_t *evt) {
+void kconsumer_arrows(struct kevent_input *evt) {
     if(evt->key.pressed) {
         switch(evt->key.keycode) {
             case KEY_UP:
@@ -266,6 +266,7 @@ void kconsumer_arrows(kevent_input_t *evt) {
             case KEY_DOWN:
                 hist_move(-1);
                 break;
+            default: break;
         }
     }
     puts(PROMPT("\r\033[2K"));
@@ -293,11 +294,11 @@ int kshell_init(size_t _len, size_t _hist_len) {
     }
     memset(shellhist, 0, sizeof(char*) * hist_len);
 
-    kevent_consumer_t consumer_shell = {
+    struct kevent_consumer consumer_shell = {
         .callback = kconsumer_shell,
         .type = KEVENT_CHAR
     };
-    kevent_consumer_t consumer_arrows = {
+    struct kevent_consumer consumer_arrows = {
         .callback = kconsumer_arrows,
         .type = KEVENT_KEY
     };

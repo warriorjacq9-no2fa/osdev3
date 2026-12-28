@@ -8,21 +8,21 @@
 #define PCI_CONFIG_ADDR 0xCF8
 #define PCI_CONFIG_DATA 0xCFC
 
-typedef struct pci_config_address {
+struct _pci_config_address {
     unsigned int    off : 8;
     unsigned int    func: 3;
     unsigned int    dev : 5;
     unsigned int    bus : 8;
     unsigned int    res : 7;
     unsigned int    en  : 1; 
-} __attribute__((packed)) _pci_cfg_address;
+} __attribute__((packed));
 
-typedef union {
-    _pci_cfg_address cfg;
+union pci_config_address {
+    struct _pci_config_address cfg;
     uint32_t val;
-} __attribute__((packed)) pci_cfg_addr_t;
+} __attribute__((packed));
 
-typedef struct pci_header_common {
+struct pci_header_common {
     uint16_t    vid;
     uint16_t    did;
     uint16_t    command;
@@ -35,7 +35,7 @@ typedef struct pci_header_common {
     uint8_t     latency;
     uint8_t     header_type;
     uint8_t     bist;
-} __attribute__((packed)) pci_hc_t;
+} __attribute__((packed));
 
 #define PCR_IO      0
 #define PCR_MEM     1
@@ -61,7 +61,7 @@ typedef struct pci_header_common {
 #define PSR_ESYSTEM     14
 #define PSR_EDPARITY    15
 
-typedef struct pci_header_0 {
+struct pci_header_0 {
     uint32_t    bar[6];
     uint32_t    cis_ptr;
     uint16_t    subsystem_vid;
@@ -73,9 +73,9 @@ typedef struct pci_header_0 {
     uint8_t     int_pin;
     uint8_t     min_grant;
     uint8_t     max_latency;
-} __attribute__((packed)) pci_h0_t;
+} __attribute__((packed));
 
-typedef struct pci_header_1 {
+struct pci_header_1 {
     uint32_t    bar[2];
     uint8_t     prim_bus;
     uint8_t     sec_bus;
@@ -97,26 +97,26 @@ typedef struct pci_header_1 {
     uint8_t     int_line;
     uint8_t     int_pin;
     uint16_t    bridge_ctrl;
-} __attribute__((packed)) pci_h1_t;
+} __attribute__((packed));
 
 struct pci_bus_handle {
     uint8_t bus, dev, func;
 };
 
-typedef union {
+union pci_handle {
     struct pci_bus_handle handle;
     uintptr_t val;
-} pci_handle_t;
+};
 
-typedef struct {
-    device_t    device;
+struct pci_device {
+    struct device device;
 
-    uint32_t    bar[6];
-    bool        mmio[6];
-    uint8_t     prog_if;
-} pci_device_t;
+    uint32_t bar[6];
+    bool mmio[6];
+    uint8_t prog_if;
+};
 
-#define pci_device(d) ((pci_device_t*)d)
+#define pci_device(d) ((struct pci_device*)d)
 
 void pci_enumerate();
 

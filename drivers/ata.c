@@ -35,10 +35,10 @@
 void _ata_init();
 static initcall_t ata_init __initcall_3 = _ata_init;
 
-static driver_t driver;
-static blkops_t ops;
+static struct driver driver;
+static struct block_ops ops;
 
-static dllist_t* controllers;
+static struct doubly_linked_list* controllers;
 static size_t num_controllers;
 
 static inline void ata_delay(uint16_t base) {
@@ -118,13 +118,13 @@ int ata_identify(uint16_t base, uint8_t disk, uint16_t* identity) {
     return 0;
 }
 
-probe_result_t ata_probe(device_t* dev) {
+enum probe_result ata_probe(struct device* dev) {
     if(dev->id.bus_type != BUS_TYPE_PCI) return PROBE_SKIP;
-    pci_device_t* device = pci_device(dev);
+    struct pci_device* device = pci_device(dev);
 
-    ata_ctrl_t* controller = kmalloc(sizeof(ata_ctrl_t), 0);
+    struct ata_controller* controller = kmalloc(sizeof(struct ata_controller), 0);
     if(controller == NULL) return PROBE_ERROR;
-    memset(controller, 0, sizeof(ata_ctrl_t));
+    memset(controller, 0, sizeof(struct ata_controller));
     num_controllers++;
 
     for(int channel = 0; channel < 2; channel++) {
@@ -147,8 +147,8 @@ probe_result_t ata_probe(device_t* dev) {
         controller->base[channel] = d_base;
 
         for(int drive = 0; drive < 2; drive++) {
-            ata_disk_t* disk = &controller->disks[channel * 2 + drive];
-            blkdev_t* dev = kmalloc(sizeof(blkdev_t), 0);
+            struct ata_disk* disk = &controller->disks[channel * 2 + drive];
+            struct block_dev* dev = kmalloc(sizeof(struct block_dev), 0);
 
             int res;
             uint16_t* identity = kmalloc(256 * sizeof(uint16_t), 0);
@@ -205,7 +205,7 @@ probe_result_t ata_probe(device_t* dev) {
     return PROBE_OK;
 }
 
-int ata_read(blkdev_t* dev, void* buf, size_t lba, size_t count) {
+int ata_read(struct block_dev* dev, void* buf, size_t lba, size_t count) {
     if (count == 0)
         return 0;
     else if (count > dev->nblocks) {
@@ -218,7 +218,7 @@ int ata_read(blkdev_t* dev, void* buf, size_t lba, size_t count) {
 
     uint8_t drive = (dev->id & 0x01) << 4;
 
-    ata_ctrl_t* controller = dllist_get(controllers, dev->id >> 2);
+    struct ata_controller* controller = dllist_get(controllers, dev->id >> 2);
     uint16_t base = controller->base[(dev->id >> 1) & 0x01];
     if(!base) return 1;
 
@@ -266,10 +266,10 @@ int ata_read(blkdev_t* dev, void* buf, size_t lba, size_t count) {
     return 0;
 }
 
-int ata_write(blkdev_t* dev, const void* buf, size_t lba, size_t count) {
+int ata_write(struct block_dev* dev, const void* buf, size_t lba, size_t count) {
     uint8_t drive = (dev->id & 0x01) << 4;
 
-    ata_ctrl_t* controller = dllist_get(controllers, dev->id >> 2);
+    struct ata_controller* controller = dllist_get(controllers, dev->id >> 2);
     uint16_t base = controller->base[(dev->id >> 1) & 0x01];
     if(!base) return 1;
 
@@ -329,22 +329,22 @@ void _ata_init() {
 
     controllers = dllist_create();
 
-    device_id_t* id_table = kmalloc(sizeof(device_id_t) * 2, 0);
+    struct devid* id_table = kmalloc(sizeof(struct devid) * 2, 0);
     id_table[0].bus_type = BUS_TYPE_PCI;
-    id_table[0].pci = (pci_device_id_t){
+    id_table[0].pci = (struct pci_devid){
         .vid = 0xFFFF,
         .did = 0xFFFF,
         .class_code = 0x1,
         .subclass = 0x1
     };
-    id_table[1] = (device_id_t)DEVICE_ID_TABLE_END;
-    driver = (driver_t){
+    id_table[1] = (struct devid)DEVICE_ID_TABLE_END;
+    driver = (struct driver){
         .id_table = id_table,
         .name = "ata",
         .probe = ata_probe,
         .remove = NULL
     };
-    ops = (blkops_t){
+    ops = (struct block_ops){
         .read = ata_read,
         .write = ata_write
     };

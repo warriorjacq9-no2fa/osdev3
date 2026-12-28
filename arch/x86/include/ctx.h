@@ -5,6 +5,6 @@
 #include <kernel/kthread.h>
 
 void ctx_switch(uintptr_t*, uintptr_t);
-void kt_init_context(kt_context_t *ctx, char priv);
+void kt_init_context(struct kt_context* ctx, char priv);
 
 #endif
