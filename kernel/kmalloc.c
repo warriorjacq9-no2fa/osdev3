@@ -9,7 +9,7 @@
 #define MIN_SPLIT (sizeof(struct kheap_header) + 8 + sizeof(struct kheap_footer))
 
 void _kheap_init();
-static initcall_t kheap_init __initcall_low = _kheap_init;
+static initcall_t kheap_init __initcall_0 = _kheap_init;
 
 struct kheap_header {
     size_t size;
