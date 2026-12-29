@@ -25,9 +25,6 @@
 #define i_ptab(n) ((n >> 12) & 0x3FF)
 
 void _mm_init();
-#ifndef __i386__
-static initcall_t mm_init __initcall_low = _mm_init;
-#endif
 
 static uint32_t kpagedir[1024] __attribute__((aligned(4096)));
 static uint32_t pagetab_id[1024] __attribute__((aligned(4096)));
