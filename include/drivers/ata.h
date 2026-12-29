@@ -17,24 +17,26 @@
 #define ATA_STATUS  7
 #define ATA_CMD     7
 
+/**
+ * An ATA disk slot
+ */
 struct ata_disk {
-    bool        present;
-    char*       name;
-    uint64_t    size;
+    bool present; ///< Whether a drive is present in this slot
+    char* name; ///< Name of the drive, if it is present
+    uint64_t size; ///< Drive capacity, in bytes
 
-    bool        lba48;
-    bool        dma;
+    bool lba48; ///< Whether the drive can use 48-bit LBA addressing
+    bool dma; ///< Whether the drive supports DMA transfer
 };
 
+/**
+ * An ATA controller
+ */
 struct ata_controller {
-    uint16_t    base[2];
-    uint16_t    ctrl[2];
-    uint16_t    base_bus;
+    uint16_t base[2]; ///< The I/O base addresses for the channels in this controller
+    uint16_t ctrl[2]; ///< The I/O base addresses for the channel control ports in this controller
     
-    struct ata_disk  disks[4];
+    struct ata_disk disks[4]; ///< Array of disks associated with this controller
 };
-
-int ata_read(struct block_dev* dev, void* buf, size_t lba, size_t count);
-int ata_write(struct block_dev* dev, const void* buf, size_t lba, size_t count);
 
 #endif
